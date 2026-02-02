@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WorldFansVote2026</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background: linear-gradient(135deg, #1e3c72, #2a5298);
+    color: #fff;
+}
+header {
+    text-align: center;
+    padding: 20px;
+    background: rgba(0,0,0,0.5);
+}
+header h1 { font-size: 2.5rem; }
+.countries {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+    padding: 20px;
+}
+.country-card {
+    background: rgba(255,255,255,0.1);
+    border-radius: 15px;
+    padding: 15px;
+    width: 250px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+.country-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.3);}
+.country-card img { width: 100%; height: 150px; object-fit: cover; border-radius: 10px; }
+.country-card h3 { margin-top: 10px; }
+.progress-bar {
+    height: 20px;
+    background: #444;
+    border-radius: 10px;
+    margin: 10px 0;
+    overflow: hidden;
+}
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: gold;
+    transition: width 0.5s;
+}
+.voting-section, .success-section { display: none; text-align: center; margin: 20px; }
+.vote-btn { padding: 10px 20px; font-size: 1rem; border: none; border-radius: 10px; cursor: pointer; background: #28a745; color: #fff; }
+.vote-btn:hover { background: #218838; }
+footer { text-align: center; padding: 15px; background: rgba(0,0,0,0.7); font-size: 0.9rem; }
+</style>
+</head>
+<body>
+
+<header><h1 id="site-title">WorldFansVote2026</h1></header>
+
+<section class="countries" id="countries-section"></section>
+
+<section class="voting-section" id="voting-section">
+<h2 id="vote-title">Support Your Nation</h2>
+<p id="vote-description">Vote for $1.99 (symbolic, not gambling)</p>
+<button class="vote-btn" id="vote-btn">Vote Now – $1.99</button>
+</section>
+
+<section class="success-section" id="success-section">
+<h2 id="success-title">Thank you for voting!</h2>
+<p id="share-message">Share with friends to vote too!</p>
+</section>
+
+<footer id="footer-text">Symbolic fan voting. Not gambling. 18+.</footer>
+
+<script>
+// Countries data
+const countries = [
+    { id:'argentina', name:'Argentina', color:'#74ACDF', lang:'es' },
+    { id:'portugal', name:'Portugal', color:'#D6242B', lang:'pt' },
+    { id:'spain', name:'Spain', color:'#C60B1E', lang:'es' },
+    { id:'france', name:'France', color:'#0055A4', lang:'fr' }
+];
+
+let userCountry = null;
+let currentLang = 'en';
+let percentages = {};
+
+// Populate countries
+function renderCountries() {
+    const section = document.getElementById('countries-section');
+    section.innerHTML = '';
+    countries.forEach(c=>{
+        const card = document.createElement('div');
+        card.className='country-card';
+        card.innerHTML=`<img src="https://via.placeholder.com/250x150?text=${c.name}" alt="${c.name}"><h3>${c.name}</h3>
+        <div class="progress-bar"><div class="progress-fill" id="progress-${c.id}"></div></div>`;
+        card.onclick=()=>selectCountry(c.id);
+        section.appendChild(card);
+    });
+}
+
+// Select country
+function selectCountry(id){
+    document.getElementById('voting-section').style.display='block';
+    document.getElementById('success-section').style.display='none';
+}
+
+// Vote simulation
+document.getElementById('vote-btn').onclick = ()=>{
+    document.getElementById('vote-btn').textContent='Processing...';
+    setTimeout(()=>{
+        document.getElementById('voting-section').style.display='none';
+        document.getElementById('success-section').style.display='block';
+    },2000);
+}
+
+// Initialize percentages
+function initPercentages(){
+    countries.forEach(c=>{
+        percentages[c.id] = Math.floor(Math.random()*50)+10;
+    });
+    renderPercentages();
+    setInterval(()=>{
+        countries.forEach(c=>{
+            const change=Math.floor(Math.random()*10)-5;
+            percentages[c.id]=Math.max(0,Math.min(100,percentages[c.id]+change));
+        });
+        renderPercentages();
+    },5000);
+}
+
+// Render progress bars
+function renderPercentages(){
+    countries.forEach(c=>{
+        const fill=document.getElementById(`progress-${c.id}`);
+        if(fill) fill.style.width=percentages[c.id]+'%';
+    });
+}
+
+// Detect user location (IPAPI)
+async function detectUser(){
+    try{
+        const res = await fetch('https://ipapi.co/json/');
+        const data = await res.json();
+        if(data.country_code==='AR') userCountry='argentina';
+        else if(data.country_code==='PT') userCountry='portugal';
+        else if(data.country_code==='ES') userCountry='spain';
+        else if(data.country_code==='FR') userCountry='france';
+        const c = countries.find(c=>c.id===userCountry);
+        currentLang = c?c.lang:'en';
+        // Change background color
+        if(c) document.body.style.background=c.color;
+    }catch(err){ console.error(err);}
+}
+
+renderCountries();
+initPercentages();
+detectUser();
+</script>
+
+</body>
+</html>
